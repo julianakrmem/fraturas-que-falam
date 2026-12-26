@@ -1,0 +1,27 @@
+Categorias Causas,Internações
+X85 Agressao meio drog medic e subst biologicas,113
+X86 Agressao p/meio de subst corrosivas,113
+X87 Agressao p/pesticidas,27
+X88 Agressao p/meio de gases e vapores,55
+X89 Agressao outr prod quim subst nocivas espec,129
+X90 Agressao prod quimicos e subst nocivas NE,184
+X91 Agressao enforc estrangulamento sufocacao,19
+X92 Agressao p/meio de afogamento e submersao,19
+X93 Agressao disparo de arma de fogo de mao,753
+X94 Agressao disparo arma fogo de maior calibre,134
+X95 Agressao disparo outr arma de fogo ou NE,437
+X96 Agressao p/meio de material explosivo,48
+X97 Agressao p/meio de fumaca fogo e chamas,328
+X98 Agressao vapor agua gases ou objetos quentes,483
+X99 Agressao objeto cortante ou penetrante,1988
+Y00 Agressao p/meio de um objeto contundente,1170
+Y01 Agressao p/meio projecao de um lugar elevado,216
+Y02 Agressao proj coloc vitima obj movimento,168
+Y03 Agressao p/meio de impacto veic a motor,1483
+Y04 Agressao p/meio de forca corporal,1335
+Y05 Agressao sexual p/meio de forca fisica,1166
+Y06 Negligencia e abandono,276
+Y07 Outr sindr de maus tratos,547
+Y08 Agressao p/outr meios espec,1344
+Y09 Agressao p/meios NE,1339
+Total,13874
