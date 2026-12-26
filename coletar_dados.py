@@ -26,6 +26,8 @@ from pathlib import Path
 import requests
 
 URL = "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sih/cnv/fibr.def"
+# Mesma base, agregada por unidade da federação, para o recorte por estado
+URL_UF = "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sih/cnv/fiuf.def"
 PASTA = Path(__file__).parent / "dados"
 
 # Anos completos analisados. 2026 fica de fora por estar incompleto
@@ -43,7 +45,8 @@ COMPARACAO = {**CRIANCA, "SGrupo_de_Causas": ["13", "27", "28"]}
 
 
 def consultar(sessao: requests.Session, linha: str, coluna: str, conteudo: str,
-              filtros: dict[str, list[str]]) -> list[list[str]]:
+              filtros: dict[str, list[str]], url: str = URL,
+              prefixo: str = "fibr") -> list[list[str]]:
     """Faz uma tabulação no TabNet e devolve a tabela como lista de linhas.
 
     O TabNet é um sistema antigo em latin-1: os nomes dos campos têm
@@ -57,7 +60,7 @@ def consultar(sessao: requests.Session, linha: str, coluna: str, conteudo: str,
         ("formato", "prn"),
         ("mostre", "Mostra"),
     ]
-    dados += [("Arquivos", f"fibr{ano % 100:02d}{mes:02d}.dbf")
+    dados += [("Arquivos", f"{prefixo}{ano % 100:02d}{mes:02d}.dbf")
               for ano in ANOS for mes in range(1, 13)]
     for campo, valores in filtros.items():
         dados += [(campo, valor) for valor in valores]
@@ -68,7 +71,7 @@ def consultar(sessao: requests.Session, linha: str, coluna: str, conteudo: str,
         for chave, valor in dados
     )
     resposta = sessao.post(
-        URL, data=corpo.encode("latin-1"),
+        url, data=corpo.encode("latin-1"),
         headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=600)
     resposta.raise_for_status()
     texto = resposta.content.decode("latin-1")
@@ -117,6 +120,17 @@ def main() -> None:
     for nome, linha, coluna, conteudo, filtros in consultas:
         salvar(nome, consultar(sessao, linha, coluna, conteudo, filtros))
         time.sleep(2)  # gentileza com o servidor público
+
+    # Recorte geográfico, na base agregada por unidade da federação
+    for nome, linha, coluna, conteudo, filtros in [
+        ("por_regiao.csv", "Região", "--Não-Ativa--", "Internações", AGRESSOES),
+        ("por_uf.csv", "Unidade_da_Federação", "--Não-Ativa--", "Internações", AGRESSOES),
+        ("por_uf_por_ano.csv", "Unidade_da_Federação", "Ano_atendimento", "Internações", AGRESSOES),
+        ("obitos_por_uf.csv", "Unidade_da_Federação", "--Não-Ativa--", "Óbitos", AGRESSOES),
+    ]:
+        salvar(nome, consultar(sessao, linha, coluna, conteudo, filtros,
+                               url=URL_UF, prefixo="fiuf"))
+        time.sleep(2)
 
 
 if __name__ == "__main__":

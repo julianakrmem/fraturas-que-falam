@@ -224,9 +224,60 @@ def grafico_perfil() -> None:
     salvar(figura, "perfil.png")
 
 
+def grafico_taxas() -> None:
+    linhas = ler("taxas_por_uf.csv")[1:-1]
+    pares = [(l[0][3:], numero(l[4])) for l in linhas][::-1]
+    brasil = numero(ler("taxas_por_uf.csv")[-1][4])
+    cores = [CORAL if valor >= 10 else AMBAR if valor >= 5 else AZUL
+             for _, valor in pares]
+    figura, eixo = plt.subplots(figsize=(9, 7.2))
+    eixo.barh([p[0] for p in pares], [p[1] for p in pares], color=cores, height=0.66)
+    eixo.axvline(brasil, color=TINTA, linewidth=1.4, linestyle="--")
+    eixo.annotate(f"Brasil: {brasil:.2f}".replace(".", ","),
+                  (brasil, len(pares) - 0.4), textcoords="offset points",
+                  xytext=(6, 0), fontsize=9, fontweight="bold")
+    for i, (_, valor) in enumerate(pares):
+        eixo.annotate(f"{valor:.2f}".replace(".", ","), (valor, i),
+                      textcoords="offset points", xytext=(6, 0),
+                      va="center", fontsize=8.5)
+    eixo.set_xlim(0, max(p[1] for p in pares) * 1.16)
+    eixo.set_xlabel("Internações por agressões por 100 mil crianças de 0 a 9 anos, média anual de 2015 a 2025")
+    eixo.set_title("Onde a agressão é registrada, estado a estado\nTaxa por 100 mil crianças de 0 a 9 anos",
+                   fontsize=12, fontweight="bold", loc="left")
+    eixo.grid(axis="y", visible=False)
+    for lado in ("top", "right"):
+        eixo.spines[lado].set_visible(False)
+    salvar(figura, "taxas_por_uf.png")
+
+
+def grafico_regioes() -> None:
+    internacoes = {l[0]: int(l[1]) for l in ler("por_regiao.csv")[1:-1]}
+    populacao = {l[0]: sum(int(v) for v in l[1:])
+                 for l in ler("populacao_por_regiao_ano.csv")[1:-1]}
+    pares = sorted(((nome[2:], casos / populacao[nome] * 100_000, casos)
+                    for nome, casos in internacoes.items()),
+                   key=lambda p: -p[1])
+    figura, eixo = plt.subplots(figsize=(9, 3.6))
+    eixo.bar([p[0] for p in pares], [p[1] for p in pares],
+             color=[CORAL, AMBAR, VERDE, AZUL, CINZA], width=0.58)
+    for i, (_, taxa, casos) in enumerate(pares):
+        rotulo = f"{taxa:.2f}".replace(".", ",") + f"\n({casos:,})".replace(",", ".")
+        eixo.annotate(rotulo, (i, taxa), textcoords="offset points", xytext=(0, 5),
+                      ha="center", fontsize=9)
+    eixo.set_ylim(0, max(p[1] for p in pares) * 1.28)
+    eixo.set_ylabel("Por 100 mil crianças/ano")
+    eixo.set_title("Taxa por região, com o número de internações entre parênteses",
+                   fontsize=12, fontweight="bold", loc="left")
+    for lado in ("top", "right"):
+        eixo.spines[lado].set_visible(False)
+    salvar(figura, "taxas_por_regiao.png")
+
+
 if __name__ == "__main__":
     grafico_serie()
     grafico_faixas()
     grafico_categorias()
     grafico_comparacao()
     grafico_perfil()
+    grafico_taxas()
+    grafico_regioes()
