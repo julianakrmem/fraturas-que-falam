@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1f5c78">
+<meta name="description" content="Painel de dados do SUS sobre internações de crianças de 0 a 9 anos por agressões, com os padrões radiológicos de fraturas não acidentais e a conduta no pronto-socorro.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f5c78'/><path d='M11.2 7.5a2.6 2.6 0 0 1 4.3 1.8l.1.3 5.6 5.6.3.1a2.6 2.6 0 1 1-1.9 4.4 2.6 2.6 0 1 1-4.4 1.9l-.1-.3-5.6-5.6-.3-.1a2.6 2.6 0 1 1 1.9-4.4 2.6 2.6 0 0 1 .1-3.7Z' fill='%23fbfcfc'/></svg>">
+<title>Fraturas que Falam — fraturas não acidentais na infância em dados do SUS</title>
+<style>
+  :root{
+    --azul:#1f5c78; --azul-escuro:#163f52; --coral:#e4572e; --ambar:#f2a541;
+    --verde:#2a9d8f; --tinta:#1c2430; --muted:#55606e; --linha:#dfe6ec;
+    --fundo:#f7f5f1; --cartao:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--fundo); color:var(--tinta);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(150deg,var(--azul-escuro),var(--azul) 60%,#2a7a96);
+    color:#fff; padding:3.2rem 1.2rem 2.6rem;
+  }
+  .miolo{max-width:920px;margin:0 auto;padding:0 1.2rem}
+  header .miolo{padding:0}
+  .selo{
+    display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    padding:.25rem .8rem;border-radius:999px;font-size:.82rem;font-weight:600;letter-spacing:.02em;
+  }
+  h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:.9rem 0 .4rem;letter-spacing:-.02em}
+  .subtitulo{font-size:clamp(1rem,2.6vw,1.25rem);opacity:.94;max-width:44rem;margin:0}
+  .autoria{margin-top:1.4rem;font-size:.95rem;opacity:.92}
+  .autoria a{color:#ffd9a8;font-weight:600}
+  nav{
+    position:sticky;top:0;z-index:5;background:rgba(247,245,241,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--linha);
+  }
+  nav .miolo{display:flex;gap:.4rem;overflow-x:auto;padding:.55rem 1.2rem;scrollbar-width:none}
+  nav a{
+    white-space:nowrap;text-decoration:none;color:var(--azul-escuro);font-weight:600;font-size:.9rem;
+    padding:.35rem .8rem;border-radius:999px;border:1px solid var(--linha);background:#fff;
+  }
+  nav a:hover{border-color:var(--azul);color:var(--azul)}
+  main{padding:2rem 0 1rem}
+  section{margin:0 0 2.6rem;scroll-margin-top:4.5rem}
+  h2{font-size:clamp(1.4rem,3.6vw,1.9rem);line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}
+  h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+  p{margin:.6rem 0;max-width:46rem}
+  .destaque{font-size:1.06rem}
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.9rem;margin:1.4rem 0}
+  .numero{
+    background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.1rem 1.2rem;
+    box-shadow:0 6px 18px rgba(28,36,48,.05);
+  }
+  .numero b{display:block;font-size:1.9rem;line-height:1.1;color:var(--azul-escuro);letter-spacing:-.02em}
+  .numero.coral b{color:var(--coral)}
+  .numero span{font-size:.88rem;color:var(--muted)}
+  figure{margin:1.4rem 0;background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1rem;box-shadow:0 6px 18px rgba(28,36,48,.05)}
+  figure img{width:100%;height:auto;display:block;border-radius:10px}
+  figcaption{font-size:.88rem;color:var(--muted);margin-top:.7rem}
+  .leitura{
+    border-left:4px solid var(--ambar);background:#fdf6ea;border-radius:0 16px 16px 0;
+    padding:.9rem 1.1rem;margin:1.2rem 0;
+  }
+  .leitura p{margin:.3rem 0}
+  .alerta{
+    border-left:4px solid var(--coral);background:#fdf0ea;border-radius:0 16px 16px 0;
+    padding:.9rem 1.1rem;margin:1.2rem 0;
+  }
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.9rem;margin:1.2rem 0}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.1rem 1.2rem}
+  .cartao h3{margin-top:0}
+  .cartao ul{margin:.4rem 0;padding-left:1.15rem}
+  .cartao li{margin:.3rem 0}
+  .etiqueta{
+    display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:.18rem .6rem;border-radius:999px;margin-bottom:.5rem;
+  }
+  .alta{background:#fde3d8;color:#a83a14}
+  .moderada{background:#fdf0d8;color:#8a5a12}
+  .baixa{background:#e2f2ef;color:#17695e}
+  ol.passos{counter-reset:passo;list-style:none;padding:0;margin:1.2rem 0}
+  ol.passos li{
+    counter-increment:passo;position:relative;background:var(--cartao);border:1px solid var(--linha);
+    border-radius:18px;padding:1rem 1.2rem 1rem 4rem;margin:.7rem 0;
+  }
+  ol.passos li::before{
+    content:counter(passo);position:absolute;left:1.1rem;top:1rem;width:2rem;height:2rem;
+    border-radius:50%;background:var(--azul);color:#fff;font-weight:700;
+    display:grid;place-items:center;
+  }
+  ol.passos b{display:block;margin-bottom:.15rem}
+  table{width:100%;border-collapse:collapse;background:var(--cartao);border:1px solid var(--linha);border-radius:16px;overflow:hidden;font-size:.94rem}
+  th,td{padding:.6rem .8rem;text-align:right;border-bottom:1px solid var(--linha)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:#eef3f6;color:var(--azul-escuro)}
+  tbody tr:last-child td{border-bottom:0;font-weight:700}
+  .rolagem{overflow-x:auto;border-radius:16px}
+  footer{border-top:1px solid var(--linha);padding:2rem 0 3rem;color:var(--muted);font-size:.92rem}
+  footer a{color:var(--azul);font-weight:600}
+  .referencias{font-size:.9rem;color:var(--muted);padding-left:1.2rem}
+  .referencias li{margin:.35rem 0}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="miolo">
+    <span class="selo">Painel de dados do SUS · 2015 a 2025</span>
+    <h1>Fraturas que Falam</h1>
+    <p class="subtitulo">Fraturas não acidentais na infância: padrões radiológicos sugestivos de
+    maus-tratos físicos e o papel do médico no pronto-socorro, agora com os números do Brasil.</p>
+    <p class="autoria">A partir do artigo de <b>Juliana Carmem Costa</b>, com a Dra. Maria Beatriz Cardoso
+    como coautora e orientadora, Menção Honrosa no II Congresso Acadêmico de Ciências da Saúde Online.
+    <a href="https://doi.org/10.5281/zenodo.25313472">Ler o artigo · DOI 10.5281/zenodo.25313472</a></p>
+  </div>
+</header>
+
+<nav aria-label="Seções do painel">
+  <div class="miolo">
+    <a href="#numeros">Os números</a>
+    <a href="#idade">A idade</a>
+    <a href="#registro">Como se registra</a>
+    <a href="#perfil">Quem é a criança</a>
+    <a href="#padroes">Padrões radiológicos</a>
+    <a href="#pronto-socorro">No pronto-socorro</a>
+    <a href="#metodo">Método e limites</a>
+  </div>
+</nav>
+
+<main class="miolo">
+
+<section id="numeros">
+  <h2>Os números</h2>
+  <p class="destaque">Entre 2015 e 2025, o SUS internou <b>13.732 crianças de 0 a 9 anos</b> por
+  agressões. São, em média, <b>1.248 internações por ano</b>, mais de três por dia, todos os dias,
+  durante onze anos. <b>233 dessas crianças morreram</b> durante a internação.</p>
+
+  <div class="numeros">
+    <div class="numero"><b>13.732</b><span>internações por agressões, 0 a 9 anos, 2015 a 2025</span></div>
+    <div class="numero coral"><b>233</b><span>óbitos durante a internação (letalidade de 1,7%)</span></div>
+    <div class="numero"><b>1.712</b><span>eram bebês com menos de 1 ano</span></div>
+    <div class="numero"><b>4,1 dias</b><span>de internação, em média, por criança</span></div>
+  </div>
+
+  <figure>
+    <img src="graficos/serie_agressoes.png" alt="Gráfico de linha: internações de crianças de 0 a 9 anos por agressões caem de 1.520 em 2015 para 939 em 2025, com pico de 1.595 em 2017 e faixa sombreada marcando a pandemia de 2020 a 2022.">
+    <figcaption>Internações por agressões (CID-10 X85–Y09) em crianças de 0 a 9 anos, por ano de
+    atendimento. Fonte: SIH/SUS, processado pelo DATASUS, coleta em dezembro de 2026.</figcaption>
+  </figure>
+
+  <div class="leitura">
+    <p><b>Como ler esta queda.</b> O registro caiu 38% entre 2015 e 2025, e seguiu caindo na
+    pandemia, quando a criança ficou mais tempo em casa e menos tempo sob o olhar da escola, da
+    creche e da unidade de saúde. Queda de registro não é, por si só, queda de violência: pode ser
+    menos gente vendo, menos notificação e menos codificação da causa externa. Este painel mostra
+    o que foi <b>registrado</b>, e o registro é o piso, não o teto.</p>
+  </div>
+
+  <figure>
+    <img src="graficos/obitos_por_ano.png" alt="Gráfico de barras: óbitos durante a internação por agressões variam de 38 em 2015 a 12 em 2025, com valores entre 15 e 25 nos anos intermediários.">
+    <figcaption>Óbitos durante a internação. A letalidade hospitalar ficou entre 1,0% e 2,5% ao
+    longo do período, sem tendência clara de queda.</figcaption>
+  </figure>
+</section>
+
+<section id="idade">
+  <h2>A idade é o primeiro sinal</h2>
+  <p>Das 13.732 internações, <b>1.712 foram de bebês com menos de 1 ano</b> e 5.478 de crianças de
+  1 a 4 anos. Somadas, as crianças com menos de 5 anos respondem por <b>52% do total</b>. É
+  exatamente a faixa em que a fratura precisa ser explicada pelo desenvolvimento: quem ainda não
+  anda, não rola ou não sustenta o tronco não gera, sozinho, a força que quebra um osso longo ou
+  uma costela posterior.</p>
+
+  <figure>
+    <img src="graficos/faixas_etarias.png" alt="Gráfico de barras empilhadas por ano, dividido em menor de 1 ano, 1 a 4 anos e 5 a 9 anos. A faixa de 5 a 9 anos é a maior, seguida de 1 a 4 anos, e a de menores de 1 ano fica estável em torno de 150 por ano.">
+    <figcaption>Internações por agressões segundo a faixa etária. Repare que a faixa dos bebês é a
+    que menos cai: 187 internações em 2015 e 105 em 2025, com anos de alta no meio do caminho,
+    como 2020 e 2022.</figcaption>
+  </figure>
+
+  <div class="alerta">
+    <p><b>Regra prática do artigo:</b> fratura em criança que ainda não se locomove sozinha é
+    maus-tratos até prova em contrário. Não é diagnóstico, é ponto de partida obrigatório da
+    investigação, junto com a história, o exame da pele e o levantamento esquelético.</p>
+  </div>
+</section>
+
+<section id="registro">
+  <h2>Como a agressão é registrada, e o que escapa</h2>
+  <p>Quando a criança é internada, a lesão entra como diagnóstico principal e a causa externa,
+  como diagnóstico secundário. É esse segundo código que alimenta este painel. E ele conta uma
+  história desconfortável: <b>síndromes de maus-tratos (Y07) e negligência e abandono (Y06) somam
+  apenas 823 registros, 5,9% do total</b>. O resto é registrado pelo meio usado, objeto cortante,
+  força corporal, objeto contundente, ou fica sem especificação.</p>
+
+  <figure>
+    <img src="graficos/categorias.png" alt="Gráfico de barras horizontais com as dez categorias de agressão mais registradas: objeto cortante ou penetrante lidera com 1.988, seguida de impacto de veículo a motor, outros meios, meios não especificados e força corporal. Outras síndromes de maus-tratos aparece em nono lugar, com 547.">
+    <figcaption>Categorias da CID-10 registradas nas internações por agressões, 0 a 9 anos. A barra
+    em coral é a que nomeia maus-tratos. Negligência e abandono (Y06), com 276 registros, nem
+    entra entre as dez primeiras.</figcaption>
+  </figure>
+
+  <p>Compare com o entorno. No mesmo período e na mesma faixa etária, o SUS internou
+  <b>363.904 crianças por quedas</b> e <b>108.366 por eventos de intenção indeterminada</b>, aqueles
+  em que ninguém conseguiu, ou quis, dizer se foi acidente ou agressão. Para cada internação
+  registrada como agressão, há quase oito registradas como intenção indeterminada.</p>
+
+  <figure>
+    <img src="graficos/comparacao.png" alt="Dois gráficos lado a lado: à esquerda, quedas em torno de 33 mil por ano e intenção indeterminada em torno de 9 a 12 mil; à direita, agressões em torno de mil por ano, em escala muito menor.">
+    <figcaption>Quedas, intenção indeterminada e agressões, na mesma faixa etária. As escalas são
+    diferentes de propósito: em uma escala só, a linha das agressões sumiria no rodapé.</figcaption>
+  </figure>
+
+  <div class="leitura">
+    <p><b>O que isso significa para quem atende.</b> A categoria "intenção indeterminada" é onde a
+    dúvida clínica vira código. Parte dela é acidente de verdade. Parte é a agressão que ninguém
+    nomeou. O trabalho do médico no pronto-socorro, que é o tema do artigo, acontece justamente
+    nessa fronteira: reconhecer o padrão, registrar com precisão e notificar.</p>
+  </div>
+</section>
+
+<section id="perfil">
+  <h2>Quem é a criança internada</h2>
+  <p>Meninos são 58,8% das internações e meninas, 41,2%. Na cor/raça registrada, 49,5% das
+  crianças são pardas, 19,3% brancas, 2,7% pretas, 1,0% amarelas e 0,8% indígenas. Em
+  <b>26,7% dos registros, a cor/raça simplesmente não foi informada</b>, o que limita qualquer
+  leitura de desigualdade a partir deste dado e, por si só, já é um achado sobre a qualidade do
+  preenchimento.</p>
+
+  <figure>
+    <img src="graficos/perfil.png" alt="Dois gráficos: à esquerda, meninos 58,8% e meninas 41,2%; à direita, cor/raça registrada, com parda 49,5%, sem informação 26,7%, branca 19,3%, preta 2,7%, amarela 1,0% e indígena 0,8%.">
+    <figcaption>Sexo e cor/raça nas internações por agressões, 0 a 9 anos. O cinza marca o que não
+    foi preenchido.</figcaption>
+  </figure>
+
+  <p>A internação dura, em média, <b>4,1 dias</b> e custa ao SUS cerca de <b>R$ 967 por criança</b>,
+  em valores nominais do período. São números pequenos perto do que a violência custa depois, em
+  desenvolvimento, aprendizagem e saúde mental, que é o tema do outro trabalho da autora sobre
+  maus-tratos e neurodesenvolvimento.</p>
+</section>
+
+<section id="padroes">
+  <h2>Os padrões radiológicos</h2>
+  <p>Nenhuma fratura, sozinha, prova maus-tratos. O que a literatura mostra é que alguns padrões
+  têm especificidade alta, porque o mecanismo que os produz não é o de uma queda comum, e outros
+  só ganham sentido junto com a idade, a história e o resto do exame.</p>
+
+  <div class="grade">
+    <div class="cartao">
+      <span class="etiqueta alta">Especificidade alta</span>
+      <h3>Exigem investigação completa</h3>
+      <ul>
+        <li><b>Fratura metafisária clássica</b>, a lesão de canto ou em alça de balde, por cisalhamento da metáfise ao puxar ou torcer o membro.</li>
+        <li><b>Fraturas de costelas posteriores</b>, junto às articulações costovertebrais, por compressão anteroposterior do tórax.</li>
+        <li><b>Fratura de escápula</b>, de <b>esterno</b> e de <b>processos espinhosos</b>.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <span class="etiqueta moderada">Especificidade moderada</span>
+      <h3>Suspeitas com história discordante</h3>
+      <ul>
+        <li>Fraturas <b>múltiplas</b> ou <b>bilaterais</b>.</li>
+        <li>Fraturas em <b>idades diferentes de consolidação</b>, ou seja, lesões de momentos diferentes.</li>
+        <li>Separação epifisária, fratura de corpo vertebral, de dedos e fraturas complexas de crânio.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <span class="etiqueta baixa">Especificidade baixa</span>
+      <h3>Interpretar pela mobilidade</h3>
+      <ul>
+        <li>Fratura de clavícula, de diáfise de ossos longos e fratura linear de crânio são comuns em acidente.</li>
+        <li>Mas <b>fêmur ou úmero quebrado em bebê que não anda</b> muda de categoria: a idade e a mobilidade decidem.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Sinais de alerta na história</h3>
+  <div class="grade">
+    <div class="cartao">
+      <ul>
+        <li>Mecanismo <b>incompatível com o desenvolvimento</b> da criança.</li>
+        <li><b>Demora</b> para procurar atendimento sem explicação plausível.</li>
+        <li>História que <b>muda</b> entre relatos ou entre cuidadores.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <ul>
+        <li>Lesões em <b>lugares protegidos</b>: orelha, pescoço, tronco, nádegas, face interna dos braços.</li>
+        <li><b>Hematoma em bebê que ainda não se locomove</b> é sinal de alerta por si só.</li>
+        <li>Passagens anteriores por trauma, queimadura ou ingestão de corpo estranho.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="leitura">
+    <p><b>Diagnóstico diferencial.</b> Doença óssea metabólica, raquitismo, osteogênese imperfeita,
+    osteomielite e variantes do desenvolvimento entram na conversa e precisam ser investigadas,
+    com exames laboratoriais e avaliação especializada. Investigar o diferencial não adia a
+    proteção da criança: as duas coisas andam juntas.</p>
+  </div>
+</section>
+
+<section id="pronto-socorro">
+  <h2>O papel do médico no pronto-socorro</h2>
+  <p>A suspeita bem fundamentada já obriga a agir. Não é preciso ter certeza, e não cabe ao médico
+  decidir quem agrediu: cabe reconhecer, documentar, proteger e notificar.</p>
+
+  <ol class="passos">
+    <li><b>Estabilizar e tratar a lesão</b>
+      Dor, imobilização e avaliação de lesões associadas vêm primeiro, incluindo trauma craniano e
+      abdominal, que são as causas de morte nessa faixa etária.</li>
+    <li><b>Registrar a história como ela foi contada</b>
+      Quem trouxe, o que aconteceu, quando, quem estava presente e o que a criança já faz sozinha.
+      Anotar as palavras do cuidador, sem interpretar, e registrar divergências entre relatos.</li>
+    <li><b>Examinar a pele inteira</b>
+      Hematomas, queimaduras, marcas de mordida ou de objeto, lesões em orelha e pescoço, e o
+      estado nutricional e de higiene. Descrever tamanho, cor, forma e localização.</li>
+    <li><b>Pedir o levantamento esquelético</b>
+      Em criança com menos de 2 anos e suspeita de maus-tratos, série radiográfica completa e
+      colimada, osso a osso, nunca uma radiografia única do corpo inteiro. Entre 2 e 5 anos, de
+      forma seletiva. Repetir em cerca de 14 dias ajuda a revelar fraturas ocultas de costela e de
+      metáfise, que aparecem quando o calo se forma.</li>
+    <li><b>Investigar o que acompanha</b>
+      Fundo de olho para hemorragia retiniana, avaliação neurológica e, conforme o caso, exames
+      laboratoriais para doença óssea metabólica e distúrbio de coagulação.</li>
+    <li><b>Notificar e acionar a rede</b>
+      O Estatuto da Criança e do Adolescente, no artigo 13, obriga comunicar ao <b>Conselho
+      Tutelar</b> os casos de suspeita ou confirmação de castigo físico, tratamento cruel ou
+      degradante e maus-tratos. Em paralelo, preencher a ficha de notificação compulsória de
+      violência no <b>SINAN</b>: uma ação não substitui a outra. Deixar de comunicar é infração
+      administrativa prevista no artigo 245 do mesmo Estatuto.</li>
+    <li><b>Não dar alta para o risco</b>
+      Se a segurança em casa não está garantida, a criança fica internada até a rede de proteção se
+      manifestar. A alta é uma decisão clínica e de proteção, não só ortopédica.</li>
+  </ol>
+
+  <div class="alerta">
+    <p><b>Em emergência, ligue 190.</b> Para denunciar violência contra criança ou adolescente,
+    o <b>Disque 100</b> recebe denúncias de todo o Brasil, de forma gratuita e sigilosa. O Conselho
+    Tutelar da localidade é a porta de entrada da rede de proteção.</p>
+  </div>
+</section>
+
+<section id="metodo">
+  <h2>Método e limites</h2>
+  <p>Os dados vêm do Sistema de Informações Hospitalares do SUS (SIH/SUS), processados pelo
+  DATASUS e consultados no TabNet, na base de Morbidade Hospitalar por Causas Externas, por local
+  de internação, a partir de 2008. O recorte é de crianças de 0 a 9 anos, por ano de atendimento,
+  de 2015 a 2025, com agressões definidas pelos códigos X85 a Y09 da CID-10. A coleta foi feita em
+  dezembro de 2026 e está no arquivo <code>coletar_dados.py</code> deste repositório, junto com as
+  tabelas em CSV e o código que gera os gráficos. Rodar os dois arquivos atualiza o painel.</p>
+
+  <h3>O que este dado não mostra</h3>
+  <div class="grade">
+    <div class="cartao">
+      <ul>
+        <li>Só entra quem foi <b>internado no SUS</b>. Atendimento ambulatorial, pronto-socorro sem internação e rede privada ficam fora.</li>
+        <li>Só entra o que foi <b>codificado como agressão</b>. Subnotificação e codificação imprecisa reduzem o número.</li>
+        <li>Atendimentos de um ano podem ser <b>processados no ano seguinte</b>, então os totais por categoria incluem uma pequena parcela de 2014.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <ul>
+        <li>Não há, nesta base, o <b>tipo de fratura</b> cruzado com a causa externa: o painel mostra a agressão registrada, não a fratura não acidental caso a caso.</li>
+        <li>Cor/raça está <b>sem informação em 26,7%</b> dos registros.</li>
+        <li>Os valores em reais são <b>nominais</b>, sem correção pela inflação.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Tabela da série histórica</h3>
+  <div class="rolagem">
+  <table>
+    <thead>
+      <tr><th>Ano</th><th>Internações</th><th>Óbitos</th><th>Letalidade</th><th>Permanência média</th><th>Valor médio</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>2015</td><td>1.520</td><td>38</td><td>2,50%</td><td>4,8 dias</td><td>R$ 1.032,57</td></tr>
+      <tr><td>2016</td><td>1.505</td><td>31</td><td>2,06%</td><td>4,3 dias</td><td>R$ 809,75</td></tr>
+      <tr><td>2017</td><td>1.595</td><td>16</td><td>1,00%</td><td>4,3 dias</td><td>R$ 998,30</td></tr>
+      <tr><td>2018</td><td>1.396</td><td>25</td><td>1,79%</td><td>4,2 dias</td><td>R$ 944,63</td></tr>
+      <tr><td>2019</td><td>1.281</td><td>18</td><td>1,41%</td><td>3,9 dias</td><td>R$ 857,43</td></tr>
+      <tr><td>2020</td><td>1.210</td><td>20</td><td>1,65%</td><td>4,0 dias</td><td>R$ 961,49</td></tr>
+      <tr><td>2021</td><td>1.167</td><td>20</td><td>1,71%</td><td>3,7 dias</td><td>R$ 946,67</td></tr>
+      <tr><td>2022</td><td>1.001</td><td>20</td><td>2,00%</td><td>4,2 dias</td><td>R$ 1.009,27</td></tr>
+      <tr><td>2023</td><td>1.042</td><td>15</td><td>1,44%</td><td>3,8 dias</td><td>R$ 992,23</td></tr>
+      <tr><td>2024</td><td>1.076</td><td>18</td><td>1,67%</td><td>3,8 dias</td><td>R$ 1.069,35</td></tr>
+      <tr><td>2025</td><td>939</td><td>12</td><td>1,28%</td><td>3,9 dias</td><td>R$ 1.074,90</td></tr>
+      <tr><td>Total</td><td>13.732</td><td>233</td><td>1,70%</td><td>4,1 dias</td><td>R$ 966,69</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Referências</h3>
+  <ol class="referencias">
+    <li>Costa JC, Cardoso MB. Fraturas não acidentais na infância: padrões radiológicos sugestivos de
+    maus-tratos físicos e o papel do médico no pronto-socorro. II Congresso Acadêmico de Ciências
+    da Saúde Online, 2026. DOI 10.5281/zenodo.25313472.</li>
+    <li>Ministério da Saúde. Sistema de Informações Hospitalares do SUS (SIH/SUS), processado pelo
+    DATASUS. Morbidade Hospitalar por Causas Externas, por local de internação. Consulta ao TabNet
+    em dezembro de 2026.</li>
+    <li>Kleinman PK. Diagnostic imaging of child abuse. 3rd ed. Cambridge University Press; 2015.</li>
+    <li>Marine MB, Forbes-Amrhein MM. Fractures of child abuse. In: StatPearls. Treasure Island:
+    StatPearls Publishing; atualizado em 2023.</li>
+    <li>American College of Radiology. ACR Appropriateness Criteria: Suspected Physical Abuse,
+    Child. Revisão vigente.</li>
+    <li>Brasil. Lei nº 8.069, de 13 de julho de 1990. Estatuto da Criança e do Adolescente, artigos
+    13 e 245.</li>
+    <li>Ministério da Saúde. Portaria de Consolidação GM/MS nº 4, de 28 de setembro de 2017. Lista
+    Nacional de Notificação Compulsória, incluindo violência doméstica e outras violências.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer>
+  <div class="miolo">
+    <p><b>Fraturas que Falam</b> é um painel educacional feito por <b>Juliana Carmem Costa</b>,
+    estudante de Medicina na FAG e de Terapia Ocupacional na UniFatecie, presidente da LAOT-FAG,
+    com auxílio de IA. Apoia o estudo e o raciocínio clínico, sem substituir o exame, o julgamento
+    da equipe nem o protocolo da instituição.</p>
+    <p>Dados públicos do SIH/SUS via DATASUS. Código e tabelas abertos neste repositório, sob
+    licença MIT. Dúvida ou correção: abra uma issue.</p>
+  </div>
+</footer>
+
+</body>
+</html>
